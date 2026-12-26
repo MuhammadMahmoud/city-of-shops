@@ -1,0 +1,4 @@
+# Never commit the unencrypted game
+*.plain.html
+.env
+node_modules/
