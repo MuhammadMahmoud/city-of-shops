@@ -43,8 +43,9 @@
     <!-- Added to the game once it is open. Sizes are in the game's own units: 360 across the canvas. -->
     <template id="reset-ui">
       <style>
-        #reset-button { position: fixed; z-index: 1; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #454a58; color: #fff; cursor: pointer; touch-action: manipulation; }
-        #reset-button svg { width: 60%; height: 60%; }
+        #reset-button { position: fixed; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 0.4em; padding: 0; border: 0; border-radius: 99px; background: #fff; color: #2c2a33; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+        #reset-button[hidden] { display: none; }
+        #reset-button svg { width: 1.2em; height: 1.2em; }
         #reset-dialog { width: min(320px, calc(100vw - 40px)); padding: 22px; border: 0; border-radius: 18px; color: #2c2a33; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
         #reset-dialog::backdrop { background: rgba(25, 22, 35, 0.62); }
         #reset-dialog h2 { margin: 0 0 8px; font-size: 20px; }
@@ -53,8 +54,9 @@
         #reset-dialog #reset-yes { background: #c43325; color: #fff; }
         #reset-button:focus-visible, #reset-dialog button:focus-visible { outline: 3px solid #ffb52e; outline-offset: 2px; }
       </style>
-      <button id="reset-button" type="button" aria-label="Start over" title="Start over">
+      <button id="reset-button" type="button" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6" /><path d="M4.6 10A8 8 0 1 1 4 14" /></svg>
+        Start over
       </button>
       <dialog id="reset-dialog" aria-labelledby="reset-title">
         <h2 id="reset-title">Start from the first step?</h2>
@@ -124,11 +126,16 @@
         const canvas = $('game');
         const button = $('reset-button');
         const dialog = $('reset-dialog');
-        // The free spot in the top bar, between the gold and the blue button.
+        // Shown only on the opening picture and in Settings, so nobody taps it by mistake while playing.
+        // The game calls this on every frame. tools/encrypt.mjs adds the call.
+        window.onGameScreen = (screen) => {
+          button.hidden = screen !== 'title' && screen !== 'settings';
+        };
+        // Top center: clear of the logo and of the Settings panel.
         const place = () => {
           const { left, top, width } = canvas.getBoundingClientRect();
           const unit = width / 360;
-          Object.assign(button.style, { left: `${left + 229 * unit}px`, top: `${top + 5 * unit}px`, width: `${29 * unit}px`, height: `${29 * unit}px` });
+          Object.assign(button.style, { left: `${left + 122 * unit}px`, top: `${top + 10 * unit}px`, width: `${116 * unit}px`, height: `${32 * unit}px`, fontSize: `${13 * unit}px` });
         };
         place();
         new ResizeObserver(place).observe(canvas);

@@ -16,6 +16,16 @@ if (!source || !password) {
   process.exit(1);
 }
 
+// Tells index.html which screen is open, so it knows when to show the start-over button.
+// drawTitle runs on every frame. titleFrom is 0 or more while the opening picture shows, and b is the open panel.
+const ANCHOR = 'function drawTitle() {';
+const game = readFileSync(source, 'utf8');
+if (game.split(ANCHOR).length !== 2) {
+  console.error(`Expected exactly one "${ANCHOR}" in the game. Without it the start-over button never shows.`);
+  process.exit(1);
+}
+const html = game.replace(ANCHOR, `${ANCHOR}\n  window.onGameScreen?.(titleFrom >= 0 ? \`title\` : b);`);
+
 // Keeping the salt lets devices that remember the password open the new build.
 const salt = existsSync(output)
   ? new Uint8Array(readFileSync(output).subarray(0, 16))
@@ -32,7 +42,7 @@ const key = await crypto.subtle.deriveKey(
   false,
   ['encrypt'],
 );
-const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, readFileSync(source));
+const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(html));
 
 writeFileSync(output, Buffer.concat([salt, iv, new Uint8Array(encrypted)]));
 console.log(`Wrote ${output}`);
